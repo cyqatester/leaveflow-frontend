@@ -53,6 +53,7 @@ The backend accepts `page` starting at `0`, defaults `size` to `20`, and limits 
 
 - `POST /auth/login` — `{ email, password }`, returns `accessToken`, `tokenType`, and `user`.
 - `GET /auth/me` — returns the authenticated user's profile.
+- `PUT /auth/password` — Employees and Managers can update their own password with `{ currentPassword, newPassword }`. The current password is verified, and the new password must be 8–72 characters.
 
 ### Employee endpoints
 
@@ -64,6 +65,7 @@ The backend accepts `page` starting at `0`, defaults `size` to `20`, and limits 
 
 ### Manager endpoints
 
+- `GET /manager/departments` — returns department options for filters.
 - `GET /manager/team` — supports `search`, `department`, `page`, and `size`; the backend scopes results to the authenticated manager.
 - `GET /manager/requests` — supports `status`, `leaveTypeId`, `department`, `fromDate`, `toDate`, `search`, `page`, and `size`; the backend scopes results to the authenticated manager's assigned employees.
 - `PUT /manager/requests/{id}/approve` — `{ comment }`.
@@ -72,12 +74,18 @@ The backend accepts `page` starting at `0`, defaults `size` to `20`, and limits 
 ### Administrator endpoints
 
 - `GET /admin/employees` — supports `role` (`EMPLOYEE` or `MANAGER`), `department`, `search`, `page`, and `size`. The backend intentionally excludes ADMIN accounts from this directory endpoint.
+- `POST /admin/employees` — creates an Employee or Manager account with a department, optional manager, and initial password.
+- `PUT /admin/employees/{id}` — updates a user's profile; the password is optional. Admins cannot change an existing Admin's role, and Employees or Managers cannot be promoted to Admin.
+- `DELETE /admin/employees/{id}` — deactivates the account and deletes that user's leave balances and submitted leave requests. Admins cannot deactivate their own account.
+- `GET /admin/admin-users` — returns the separate searchable, paginated Admin directory.
+- `GET /admin/departments`, `POST /admin/departments`, `PUT /admin/departments/{id}`, and `DELETE /admin/departments/{id}` — list and manage departments. Deletion is rejected while any user is assigned to the department.
 - `GET /admin/requests` — supports `status`, `leaveTypeId`, `department`, `fromDate`, `toDate`, `search`, `page`, and `size`.
 - `GET /admin/summary` — returns aggregate employee, manager, pending, approved, and rejected totals.
 - `PUT /admin/requests/{id}/approve` — `{ comment }`.
 - `PUT /admin/requests/{id}/reject` — `{ comment }`; the backend requires a nonblank comment.
 
 All protected calls use the JWT bearer token returned by `/auth/login`. Manager team and request scoping is enforced by the backend; frontend filtering is not used as a security boundary.
+New Employee and Manager accounts receive initial leave balances of 4 Emergency Leave days, 10 Sick Leave days, and 10 Vacation Leave days. Admin accounts do not receive employee leave balances.
 
 ## Large-data behavior
 
@@ -126,7 +134,11 @@ The production build is written to `dist/`.
 - Employee leave application with date and available-balance validation. Supporting document upload is intentionally excluded.
 - Employee leave history with server-side filters, pagination, and cancellation of pending personal requests.
 - Manager team directory and approval queue with server-side pagination and manager-scoped backend endpoints. Rejection requires a comment.
-- Administrator employee directory and company-wide request oversight with server-side pagination.
+- Employee and Manager self-service password change with current-password verification.
+- Administrator employee directory with user create/edit/deactivate controls, plus a separate searchable and paginated Admin directory.
+- Admin-only Departments page with department create/edit/delete controls.
+- Newly created Employees and Managers receive the configured initial leave balances.
+- Login page identifies this as Test version 1.0 and links to the project author's GitHub profile.
 - Recharts visualizations based on statistics currently exposed by the backend.
 
 Some navigation destinations (reports and leave policies) remain placeholders for later development phases.
