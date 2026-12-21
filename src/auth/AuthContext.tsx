@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(loadStoredUser);
 
   async function login(email: string, password: string): Promise<User> {
-    const response = await api.post<LoginResponse>('/auth/login', { email, password });
+    const response = await api.post<LoginResponse>('/auth/login', { email, password }, { timeout: 60000 });
     localStorage.setItem('leaveflow.accessToken', response.data.accessToken);
     localStorage.setItem('leaveflow.user', JSON.stringify(response.data.user));
     setUser(response.data.user);
