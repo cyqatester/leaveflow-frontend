@@ -34,6 +34,7 @@ export function AppLayout() {
           { label: 'Admin Dashboard', to: '/', icon: LayoutDashboard },
           { label: 'All Requests', to: '/requests', icon: ClipboardList },
           { label: 'Employees', to: '/employees', icon: Users },
+          { label: 'Administrators', to: '/administrators', icon: Users },
           { label: 'Departments', to: '/departments', icon: Building2 },
           { label: 'Reports', to: '/reports', icon: ChartNoAxesCombined },
         ];

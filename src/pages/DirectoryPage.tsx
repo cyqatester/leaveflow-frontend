@@ -7,7 +7,7 @@ import { PaginationControls } from '../components/PaginationControls';
 import { useAuth } from '../auth/AuthContext';
 import type { Department, Employee, PageResponse, Role } from '../types';
 
-type DirectoryType = 'team' | 'employees';
+type DirectoryType = 'team' | 'employees' | 'administrators';
 interface CreateUserForm {
   firstName: string;
   lastName: string;
@@ -61,7 +61,8 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdminDirectory = type === 'employees';
-  const allowedRole: Role = isAdminDirectory ? 'ADMIN' : 'MANAGER';
+  const isAdministratorDirectory = type === 'administrators';
+  const allowedRole: Role = isAdminDirectory || isAdministratorDirectory ? 'ADMIN' : 'MANAGER';
   const canView = user?.role === allowedRole;
   const [searchParams, setSearchParams] = useSearchParams();
   const [userDialogMode, setUserDialogMode] = useState<'create' | 'edit' | null>(null);
@@ -101,7 +102,7 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
   const query = useQuery({
     queryKey: ['directory', type, roleFilter, department, search, page, size],
     queryFn: async ({ signal }) => (await api.get<PageResponse<Employee>>(endpoint, { params, signal })).data,
-    enabled: canView,
+    enabled: canView && !isAdministratorDirectory,
     placeholderData: keepPreviousData,
   });
   const departmentsQuery = useQuery({
@@ -143,7 +144,7 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
       params: { search: adminSearch || undefined, page: adminPage, size: adminSize },
       signal,
     })).data,
-    enabled: canView && isAdminDirectory,
+    enabled: canView && (isAdminDirectory || isAdministratorDirectory),
     placeholderData: keepPreviousData,
   });
   const createUserMutation = useMutation({
@@ -194,11 +195,11 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
   }, [adminPage, adminUsersQuery.data, adminUsersQuery.isPlaceholderData]);
 
   if (!canView) return <Navigate to="/" replace />;
-  if (query.isLoading) return <div className="page-loading">Loading {isAdminDirectory ? 'employees' : 'team members'}…</div>;
-  if (query.isError) return <div className="alert alert-error">{getApiError(query.error)}</div>;
+  if (!isAdministratorDirectory && query.isLoading) return <div className="page-loading">Loading {isAdminDirectory ? 'employees' : 'team members'}…</div>;
+  if (!isAdministratorDirectory && query.isError) return <div className="alert alert-error">{getApiError(query.error)}</div>;
 
   const data = query.data;
-  const heading = isAdminDirectory ? 'Employees' : 'Team Members';
+  const heading = isAdministratorDirectory ? 'Administrators' : isAdminDirectory ? 'Employees' : 'Team Members';
   const isEditingUser = userDialogMode === 'edit';
 
   function closeUserDialog() {
@@ -248,13 +249,13 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
 
   return <div className="page-stack">
     <div className="page-title-row">
-      <div><div className="eyebrow">{isAdminDirectory ? 'ORGANIZATION MANAGEMENT' : 'TEAM MANAGEMENT'}</div><h1>{heading}</h1><p>{isAdminDirectory ? 'Search and filter employees across the organization.' : 'Search and filter employees assigned to your team.'}</p></div>
+      <div><div className="eyebrow">{isAdminDirectory || isAdministratorDirectory ? 'ORGANIZATION MANAGEMENT' : 'TEAM MANAGEMENT'}</div><h1>{heading}</h1><p>{isAdministratorDirectory ? 'Manage administrator accounts across the organization.' : isAdminDirectory ? 'Search and filter employees across the organization.' : 'Search and filter employees assigned to your team.'}</p></div>
       {isAdminDirectory && <button className="button button-primary" type="button" onClick={() => openCreateUser('EMPLOYEE')}><Plus size={16} /> Add user</button>}
     </div>
     {createUserSuccess && <div className="alert alert-success" role="status">{createUserSuccess}</div>}
     {deleteUserSuccess && <div className="alert alert-success" role="status">{deleteUserSuccess}</div>}
     {deleteUserMutation.isError && <div className="alert alert-error">{getApiError(deleteUserMutation.error)}</div>}
-    <section className="panel">
+    {!isAdministratorDirectory && <section className="panel">
       <div className="panel-heading"><div><h3>{heading}</h3><p>{data?.totalElements ?? 0} people</p></div><span className="panel-icon"><Users size={18} /></span></div>
       <div className="directory-filter-grid">
         <label className="search-field" htmlFor="directory-search"><Search size={16} /><input id="directory-search" type="search" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="Search name or email" /></label>
@@ -302,8 +303,8 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
         onPageChange={(nextPage) => updateParams(setSearchParams, { page: nextPage }, false)}
         onPageSizeChange={(nextSize) => updateParams(setSearchParams, { size: nextSize })}
       />
-    </section>
-    {isAdminDirectory && <section className="panel">
+    </section>}
+    {isAdministratorDirectory && <section className="panel">
       <div className="panel-heading">
         <div><h3>Administrators</h3><p>{adminUsersQuery.data?.totalElements ?? 0} administrators</p></div>
         <button className="button button-primary button-small" type="button" onClick={() => openCreateUser('ADMIN')}><Plus size={14} /> Add admin</button>
@@ -341,7 +342,7 @@ export function DirectoryPage({ type }: { type: DirectoryType }) {
         />
       </>}
     </section>}
-    {isAdminDirectory && userDialogMode && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !createUserMutation.isPending) closeUserDialog(); }}>
+    {(isAdminDirectory || isAdministratorDirectory) && userDialogMode && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !createUserMutation.isPending) closeUserDialog(); }}>
       <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="user-dialog-title">
         <div className="modal-heading">
           <div><div className="eyebrow">ORGANIZATION MANAGEMENT</div><h2 id="user-dialog-title">{isEditingUser ? 'Edit user' : createUserForm.role === 'ADMIN' ? 'Add administrator' : 'Add user'}</h2></div>

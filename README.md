@@ -135,7 +135,7 @@ The production build is written to `dist/`.
 - Employee leave history with server-side filters, pagination, and cancellation of pending personal requests.
 - Manager team directory and approval queue with server-side pagination and manager-scoped backend endpoints. Rejection requires a comment.
 - Employee and Manager self-service password change with current-password verification.
-- Administrator employee directory with user create/edit/deactivate controls, plus a separate searchable and paginated Admin directory.
+- Admin navigation separates the employee directory from a dedicated Administrators section. The Administrators page supports searching, pagination, and create/edit/deactivate controls; the Employees page lists employees and managers only.
 - Admin-only Departments page with department create/edit/delete controls.
 - Newly created Employees and Managers receive the configured initial leave balances.
 - Login page identifies this as Test version 1.0 and links to the project author's GitHub profile.

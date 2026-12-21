@@ -18,6 +18,7 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showBackendNotice, setShowBackendNotice] = useState(true);
 
   if (isAuthenticated && user) return <Navigate to="/" replace />;
 
@@ -81,6 +82,15 @@ export function LoginPage() {
           <p className="login-credit">Test version 1.0 · Made by <a href="https://github.com/cyqatester" target="_blank" rel="noopener noreferrer">cyqatester on GitHub</a></p>
         </div>
       </section>
+      {showBackendNotice && <div className="modal-backdrop" role="presentation">
+        <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="backend-notice-title" aria-describedby="backend-notice-message">
+          <div className="modal-heading"><h2 id="backend-notice-title">Backend startup</h2></div>
+          <p className="login-notice-copy" id="backend-notice-message"><strong>Note:</strong> The backend runs on Render's free tier and may take up to 1 minute to wake up after inactivity. Please wait while the service starts before trying to log in again. Thank you for your patience!</p>
+          <div className="modal-actions">
+            <button className="button button-primary" type="button" autoFocus onClick={() => setShowBackendNotice(false)}>Continue to login</button>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }

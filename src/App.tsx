@@ -43,6 +43,7 @@ export default function App() {
             <Route path="my-requests" element={<RequestsPage myOnly />} />
             <Route path="team" element={<DirectoryPage type="team" />} />
             <Route path="employees" element={<DirectoryPage type="employees" />} />
+            <Route path="administrators" element={<DirectoryPage type="administrators" />} />
             <Route path="departments" element={<DepartmentsPage />} />
             <Route path="reports" element={<PlaceholderPage />} />
           </Route>
