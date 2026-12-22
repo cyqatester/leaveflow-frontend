@@ -87,7 +87,7 @@ export function LoginPage() {
           <button className="login-notice-close" type="button" aria-label="Close" onClick={() => setShowBackendNotice(false)}><X size={22} /></button>
           <div className="login-notice-icon" aria-hidden="true"><ShieldCheck size={38} /></div>
           <h2 id="backend-notice-title">Before you log in</h2>
-          <p className="login-notice-copy" id="backend-notice-message"><strong>Note:</strong> The backend runs on Render's free tier and may take up to 1 minute to wake up after inactivity. Please wait while the service starts before trying to log in again. Thank you for your patience!</p>
+          <p className="login-notice-copy" id="backend-notice-message"><strong>Note:</strong> The backend runs on Render's free tier and may take up to 2 minutes to wake up after inactivity. Please wait while the service starts before trying to log in again. Thank you for your patience!</p>
           <div className="login-notice-actions">
             <button className="button button-primary" type="button" autoFocus onClick={() => setShowBackendNotice(false)}>Got it</button>
           </div>
